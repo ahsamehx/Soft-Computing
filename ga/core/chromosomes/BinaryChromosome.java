@@ -1,38 +1,58 @@
 package ga.core.chromosomes;
 
 import ga.core.Chromosome;
-import ga.core.Gene;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class BinaryChromosome extends Chromosome {
-    private List<Gene> genes;
+public class BinaryChromosome extends Chromosome<Integer> {
 
-    public BinaryChromosome(int length) {
-        genes = new ArrayList<>(length);
-        initializeRandomly(length);
+    public BinaryChromosome(List<Integer> genes) {
+        super(genes);
     }
 
-    // Copy constructor (useful for crossover)
-    public BinaryChromosome(List<Gene> genes) {
-        this.genes = new ArrayList<>(genes);
-    }
-
-    private void initializeRandomly(int length) {
+    // Create a random binary chromosome of given length
+    public static BinaryChromosome randomChromosome(int length) {
         Random rand = new Random();
+        List<Integer> genes = new ArrayList<>(length);
         for (int i = 0; i < length; i++) {
-            int bit = rand.nextBoolean() ? 1 : 0;
-            genes.add(new Gene(bit));
+            genes.add(rand.nextBoolean() ? 1 : 0);
         }
+        return new BinaryChromosome(genes);
     }
 
     @Override
-    public List<Gene> getGenes() {
+    public List<Integer> getGenes() {
         return genes;
     }
 
-    public BinaryChromosome copy() {
+    @Override
+    public Chromosome<Integer> crossover(Chromosome<Integer> other) {
+        Random rand = new Random();
+        int crossoverPoint = rand.nextInt(genes.size());
+
+        List<Integer> childGenes = new ArrayList<>(genes.size());
+        List<Integer> otherGenes = other.getGenes();
+
+        for (int i = 0; i < genes.size(); i++) {
+            if (i < crossoverPoint)
+                childGenes.add(genes.get(i));
+            else
+                childGenes.add(otherGenes.get(i));
+        }
+
+        return new BinaryChromosome(childGenes);
+    }
+
+    @Override
+    public void mutate() {
+        Random rand = new Random();
+        int index = rand.nextInt(genes.size());
+        genes.set(index, genes.get(index) == 0 ? 1 : 0);
+    }
+
+    @Override
+    public Chromosome<Integer> copy() {
         return new BinaryChromosome(new ArrayList<>(genes));
     }
 }

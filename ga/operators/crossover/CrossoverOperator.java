@@ -1,7 +1,8 @@
 package ga.operators.crossover;
 
+import java.util.List;
 import ga.core.Chromosome;
 
-public interface CrossoverOperator {
-    Chromosome crossover(Chromosome parent1, Chromosome parent2);
+public interface CrossoverOperator<T extends Chromosome<T>> {
+    List<Chromosome<T>> crossover(Chromosome<T> parent1, Chromosome<T> parent2);
 }

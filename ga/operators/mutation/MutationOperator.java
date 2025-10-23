@@ -2,6 +2,6 @@ package ga.operators.mutation;
 
 import ga.core.Chromosome;
 
-public interface MutationOperator {
-    void mutate(Chromosome chromosome, double mutationRate);
+public interface MutationOperator<T> {
+    void mutate(Chromosome<T> chromosome);
 }

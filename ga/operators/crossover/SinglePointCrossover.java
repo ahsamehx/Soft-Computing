@@ -1,36 +1,46 @@
 package ga.operators.crossover;
 
 import ga.core.Chromosome;
-import ga.core.Gene;
-import ga.core.chromosomes.BinaryChromosome;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
-public class SinglePointCrossover implements CrossoverOperator {
+/**
+ * Single-point crossover for any Chromosome type.
+ */
+public class SinglePointCrossover<T extends Chromosome<T>> implements CrossoverOperator<T> {
     private final Random random = new Random();
 
     @Override
-    public Chromosome crossover(Chromosome p1, Chromosome p2) {
-        if (!(p1 instanceof BinaryChromosome) || !(p2 instanceof BinaryChromosome)) {
-            throw new IllegalArgumentException("SinglePointCrossover only supports BinaryChromosome");
-        }
-
-        BinaryChromosome parent1 = (BinaryChromosome) p1;
-        BinaryChromosome parent2 = (BinaryChromosome) p2;
-
+    public List<T> crossover(T parent1, T parent2) {
         int length = parent1.getGenes().size();
         int crossoverPoint = random.nextInt(length);
 
-        List<Gene> offspringGenes = new ArrayList<>();
+        List<Object> child1Genes = new ArrayList<>();
+        List<Object> child2Genes = new ArrayList<>();
+
         for (int i = 0; i < length; i++) {
-            if (i < crossoverPoint)
-                offspringGenes.add(parent1.getGenes().get(i));
-            else
-                offspringGenes.add(parent2.getGenes().get(i));
+            if (i < crossoverPoint) {
+                child1Genes.add(parent1.getGenes().get(i));
+                child2Genes.add(parent2.getGenes().get(i));
+            } else {
+                child1Genes.add(parent2.getGenes().get(i));
+                child2Genes.add(parent1.getGenes().get(i));
+            }
         }
 
-    return new BinaryChromosome(offspringGenes);
-}
+        // Recreate children using reflection (assuming a constructor accepting List<T>)
+        try {
+            @SuppressWarnings("unchecked")
+            T child1 = (T) parent1.getClass()
+                    .getConstructor(List.class)
+                    .newInstance(new ArrayList<>(child1Genes));
+            @SuppressWarnings("unchecked")
+            T child2 = (T) parent2.getClass()
+                    .getConstructor(List.class)
+                    .newInstance(new ArrayList<>(child2Genes));
 
+            return Arrays.asList(child1, child2);
+        } catch (Exception e) {
+            throw new RuntimeException("Error creating offspring in SinglePointCrossover", e);
+        }
+    }
 }
